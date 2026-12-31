@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
 
 """
-Renumbers image sequences by renaming them sequentially.
-Can be used as a module or a called from the commandline.
+Thin a sequence by selecting every nth file in filename order.
 
-For example: prodeng01.jpg prodeng11.png prodeng27.jpg
-$renumber.py .
-Would become: (split by sequence)
-prodeng_00001.jpg prodeng_00002.jpg prodeng_00003.jpg
-
-Includes options for adding padding, rename files in place or create new ones,
-Includes options for adding padding, rename files in place or create new ones,
-specify the start number of sequence etc. Please read through the renumber()
-docstring for more.
-
+For example, thin("frames", every=2) copies frame01.jpg and frame03.jpg
+from a directory containing frame01.jpg through frame04.jpg. The copies
+keep their names and go into a timestamped sibling directory by default.
 """
 import logging
 import os
@@ -31,18 +23,16 @@ def thin_shape():
 
 def thin(src_dir, every, dst_dir=None, inplace=False):
     """
-    thins files from a folder. Does not recurse into sum folders.
-    keep 1 file; skip (every-1) files; keep 1 file ....
+    Select files from one source directory without recursing into subdirectories.
 
-    src_dir[]: a list of source directories to be thinned
+    Sort files by name and keep the first file of each group of `every` files.
+    By default, copy the selected frames to an existing dst_dir or create
+    a timestamped directory next to src_dir. With inplace=True, supply a
+    different dst_dir to move the selected frames. Omitting it uses src_dir
+    itself. Unselected frames stay in place.
 
-    every: keep every nth file. eg 2 = keep the first of every 2 files
-           eg 16 = keep the first of every 16 files.
-
-    dst_dir: destination directory
-             If blank will create a new dir called input_dir_thinned_xxxxxx
-
-    inplace: unimplemented
+    The extension check removes .DS_Store and Thumbs.db from src_dir and
+    rejects a mixture of file extensions.
     """
 
     log.debug(f"thin() {src_dir=}, {dst_dir=}, {inplace=}")
